@@ -4,8 +4,8 @@ Phlox workflow in [calcit-js](https://github.com/Quamolit/phlox.calcit)
 
 ### Usage
 
-使用配对的正式 Calcit 和 `@calcit/procs` 0.46.0、Node 24、Yarn 4.18.0。
-正式依赖包括 Phlox 0.13.1、Respo 0.20.0 和 UI 0.16.6。
+使用配对的正式 Calcit 和 `@calcit/procs` 0.52.0、Node 24、Yarn 4.18.0。
+正式依赖包括 Phlox 0.13.3、Respo 0.20.3 和 UI 0.16.9。
 默认棋盘仍是 31 格，二维码图案、移动、旋转、硬降、消行和重置沿用原规则。
 首个落块出现后才能移动或旋转。页面热更新继续使用 HUD。
 
