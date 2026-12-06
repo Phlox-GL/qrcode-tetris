@@ -161,9 +161,9 @@
           :schema $ quote $ Fn schema/GameOp (-> Unit) (:features :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
-            if dev? $ load-console-formatter!
+            if dev? $ calcit.js/load-console-formatter!
             phlox.core/ffi-then
-              phlox.core/ffi-load-font $ new FontFaceObserver/default "|Josefin Sans"
+              phlox.core/ffi-load-font $ calcit.js/new FontFaceObserver/default "|Josefin Sans"
               fn (event) (render-app!)
             add-watch! *store :change $ fn (store prev) (render-app!)
             js/window.addEventListener |resize $ fn (e) (render-app!)
