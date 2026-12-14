@@ -19,11 +19,7 @@
                   (:some piece)
                     .foldl
                       map
-                        decode-map-as
-                          .unwrap-or
-                            get-in shapes-variations $ :pick piece
-                            []
-                          List $ List Number
+                        app.schema/lookup-shape-cells $ :pick piece
                         fn (x)
                           complex/add (:position piece) x
                       #{}
@@ -65,12 +61,17 @@
                   :color $ hslx 0 0 100
                   :fill $ hslx 0 0 60
                   :on-pointertap $ fn (e d!)
-                    d! $ app.schema/GameOp :reset
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    d! $ phlox.schema/PhloxOp :op :reset None
+                    , &unit
                 comp-button $ {} (:text |Fullscreen)
                   :position $ [] 340 80
                   :color $ hslx 0 0 100
                   :fill $ hslx 0 0 60
-                  :on-pointertap $ fn (e d!) (js/document.body.requestFullscreen)
+                  :on-pointertap $ fn (e d!)
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    js/document.body.requestFullscreen
+                    , &unit
                 , & $ if (:failed? store)
                   [] $ text $ {}
                     :position $ [] 340 0
@@ -162,11 +163,15 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ calcit.js/load-console-formatter!
-            phlox.core/ffi-then
+            .!then
               phlox.core/ffi-load-font $ calcit.js/new FontFaceObserver/default "|Josefin Sans"
-              fn (event) (render-app!)
+              fn (event)
+                hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                render-app!
             add-watch! *store :change $ fn (store prev) (render-app!)
-            js/window.addEventListener |resize $ fn (e) (render-app!)
+            js/window.addEventListener |resize $ fn (e)
+              hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+              render-app!
             js/setInterval
               fn () $ if
                 and
@@ -175,40 +180,55 @@
                 @*dispatch-fn $ schema/GameOp :tick
               , config/tick-interval
             js/window.addEventListener |keydown $ fn (event)
-              match (.-key event)
-                |ArrowUp $ @*dispatch-fn $ schema/GameOp :rotate
-                |ArrowDown $ if
-                  contract/expect-bool |KeyboardEvent.shiftKey $ .-shiftKey event
-                  @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :down
-                  @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :down
-                |ArrowLeft $ if
-                  contract/expect-bool |KeyboardEvent.shiftKey $ .-shiftKey event
-                  @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :left
-                  @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :left
-                |ArrowRight $ if
-                  contract/expect-bool |KeyboardEvent.shiftKey $ .-shiftKey event
-                  @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :right
-                  @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :right
-                "| " $ @*dispatch-fn $ schema/GameOp :move-most (schema/MoveDirection :down)
-                |Enter $ @*dispatch-fn $ schema/GameOp :toggle-pause
-                _ $ println |Event: $ .-key event
+              hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+              let
+                  kb $ keyboard-event-host event
+                  key $ .-key kb
+                  shift? $ .-shift-key? kb
+                match key
+                  |ArrowUp $ @*dispatch-fn $ schema/GameOp :rotate
+                  |ArrowDown $ if shift?
+                    @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :down
+                    @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :down
+                  |ArrowLeft $ if shift?
+                    @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :left
+                    @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :left
+                  |ArrowRight $ if shift?
+                    @*dispatch-fn $ schema/GameOp :move-most $ schema/MoveDirection :right
+                    @*dispatch-fn $ schema/GameOp :move $ schema/MoveDirection :right
+                  "| " $ @*dispatch-fn $ schema/GameOp :move-most (schema/MoveDirection :down)
+                  |Enter $ @*dispatch-fn $ schema/GameOp :toggle-pause
+                  _ $ println |Event: key
             println "|App Started"
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (println "|Code updated.") (clear-phlox-caches!) (reset! *dispatch-fn dispatch!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (store prev) (render-app!)
-                render-app!
-                hud! |ok~ |Ok
-              hud! |error build-errors
+            let
+                show-hud! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :js-ffi)
+                show-hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :js-ffi)
+              if (js-nullish? build-errors)
+                do (println "|Code updated.") (clear-phlox-caches!) (reset! *dispatch-fn dispatch!) (remove-watch! *store :change)
+                  add-watch! *store :change $ fn (store prev) (render-app!)
+                  render-app!
+                  show-hud-str! |ok~ |Ok
+                show-hud! |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
-            render! (comp-container @*store) @*dispatch-fn $ {}
+            render! (comp-container @*store)
+              fn (op)
+                hint-fn $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :state)
+                match op
+                  (:op op-tag _)
+                    match op-tag
+                      :reset $ @*dispatch-fn $ schema/GameOp :reset
+                      _ &unit
+                  _ &unit
+                , &unit
+              {}
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
@@ -221,6 +241,7 @@
             app.config :as config
             app.updater :refer $ updater
             js-ffi.contract :as contract
+            js-ffi.browser :refer $ keyboard-event-host
             |fontfaceobserver-es :as FontFaceObserver
             |./calcit.build-errors :default build-errors
             |bottom-tip :default hud!
@@ -341,6 +362,21 @@
                 get-in grid $ [] 10 10
               assert= grid $ app.updater/flip-grid $ app.updater/flip-grid grid
               assert= grid $ app.updater/collapse-grid grid
+        'lookup-shape-cells $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn lookup-shape-cells (pick)
+            match (nth pick 0)
+              (:some a)
+                match (nth shapes-variations a)
+                  (:some group)
+                    match (nth pick 1)
+                      (:some b)
+                        .unwrap-or (nth group b) ([])
+                      (:none) ([])
+                  (:none) ([])
+              (:none) ([])
+          :examples $ []
+          :schema $ quote $ Fn (List Number)
+            -> $ List $ List Number
         'p0 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def p0
             Some $ PresetCell :color 0xffffff
@@ -500,10 +536,7 @@
                   with-piece store $ &struct:assoc piece :position next-pos
                   , :grid $ collapse-grid grid
                 let
-                    real-cells $ map
-                      decode-map-as
-                        .unwrap-or (get-in shapes-variations pick) ([])
-                        List $ List Number
+                    real-cells $ map (schema/lookup-shape-cells pick)
                       fn (cell) (complex/add cell pos)
                     new-grid $ mark-collapsing $ .foldl real-cells grid
                       fn (acc pos)
@@ -570,12 +603,9 @@
         'new-piece $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-piece ()
             let
-                a $ decode-map-as
-                  rand-int $ .len shapes-variations
-                  , 'Number
-                b $ decode-map-as
-                  rand-int $ .len $ .unwrap (nth shapes-variations a)
-                  , 'Number
+                a $ floor $ * (random) (.len shapes-variations)
+                b $ floor $ * (random)
+                  .len $ .unwrap $ nth shapes-variations a
               schema/FallingPiece :pick ([] a b) :position $ [] 1 $ * 0.5 (dec grid-size)
           :examples $ []
           :schema $ quote $ Fn (-> schema/FallingPiece) (:features :js-ffi)
@@ -640,10 +670,7 @@
         'valid-put? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn valid-put? (pick pos grid)
             let
-                real-cells $ map
-                  decode-map-as
-                    .unwrap-or (get-in shapes-variations pick) ([])
-                    List $ List Number
+                real-cells $ map (schema/lookup-shape-cells pick)
                   fn (cell) (complex/add cell pos)
               every? real-cells $ fn (p) (empty-at? grid p)
           :examples $ []
@@ -672,4 +699,4 @@
             app.schema :as schema
             app.config :refer $ grid-size
             phlox.complex :as complex
-            |@calcit/std :refer $ rand rand-int
+            js-ffi.browser :refer $ random
