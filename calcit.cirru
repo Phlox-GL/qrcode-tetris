@@ -603,10 +603,9 @@
         'new-piece $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-piece ()
             let
-                rand-int-fn $ js-cast rand-int $ Fn Number (-> Number) (:features :js-ffi)
-                a $ rand-int-fn $ .len shapes-variations
-                b $ rand-int-fn $ .len
-                  .unwrap $ nth shapes-variations a
+                a $ floor $ * (random) (.len shapes-variations)
+                b $ floor $ * (random)
+                  .len $ .unwrap $ nth shapes-variations a
               schema/FallingPiece :pick ([] a b) :position $ [] 1 $ * 0.5 (dec grid-size)
           :examples $ []
           :schema $ quote $ Fn (-> schema/FallingPiece) (:features :js-ffi)
@@ -700,4 +699,4 @@
             app.schema :as schema
             app.config :refer $ grid-size
             phlox.complex :as complex
-            |@calcit/std :refer $ rand rand-int
+            js-ffi.browser :refer $ random
