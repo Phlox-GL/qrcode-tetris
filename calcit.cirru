@@ -24,7 +24,7 @@
                           complex/add (:position piece) x
                       #{}
                       fn (acc x)
-                        hint-fn $ Fn
+                        fn-type $ Fn
                           Set $ List Number
                           List Number
                           -> $ Set $ List Number
@@ -61,15 +61,15 @@
                   :color $ hslx 0 0 100
                   :fill $ hslx 0 0 60
                   :on-pointertap $ fn (e d!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
-                    d! $ phlox.schema/PhloxOp :op :reset None
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    d! :reset None
                     , &unit
                 comp-button $ {} (:text |Fullscreen)
                   :position $ [] 340 80
                   :color $ hslx 0 0 100
                   :fill $ hslx 0 0 60
                   :on-pointertap $ fn (e d!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
                     js/document.body.requestFullscreen
                     , &unit
                 , & $ if (:failed? store)
@@ -84,7 +84,7 @@
           :code $ quote $ defn concat-all (xs)
             .foldl xs ([])
               fn (acc row)
-                hint-fn $ Fn (List T) (List T)
+                fn-type $ Fn (List T) (List T)
                   -> $ List T
                 concat acc row
           :examples $ []
@@ -157,6 +157,7 @@
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/GameOp (-> Unit) (:features :js-ffi :state)
@@ -166,11 +167,10 @@
             .!then
               phlox.core/ffi-load-font $ calcit.js/new FontFaceObserver/default "|Josefin Sans"
               fn (event)
-                hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                 render-app!
-            add-watch! *store :change $ fn (store prev) (render-app!)
             js/window.addEventListener |resize $ fn (e)
-              hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               render-app!
             js/setInterval
               fn () $ if
@@ -180,7 +180,7 @@
                 @*dispatch-fn $ schema/GameOp :tick
               , config/tick-interval
             js/window.addEventListener |keydown $ fn (event)
-              hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               let
                   kb $ keyboard-event-host event
                   key $ .-key kb
@@ -208,10 +208,7 @@
                 show-hud! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :js-ffi)
                 show-hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :js-ffi)
               if (js-nullish? build-errors)
-                do (println "|Code updated.") (clear-phlox-caches!) (reset! *dispatch-fn dispatch!) (remove-watch! *store :change)
-                  add-watch! *store :change $ fn (store prev) (render-app!)
-                  render-app!
-                  show-hud-str! |ok~ |Ok
+                do (println "|Code updated.") (clear-phlox-caches!) (reset! *dispatch-fn dispatch!) (render-app!) (show-hud-str! |ok~ |Ok)
                 show-hud! |error build-errors
             , &unit
           :examples $ []
@@ -220,7 +217,7 @@
           :code $ quote $ defn render-app! ()
             render! (comp-container @*store)
               fn (op)
-                hint-fn $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :state)
+                fn-type $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :state)
                 match op
                   (:op op-tag _)
                     match op-tag
@@ -321,33 +318,25 @@
                         dy $ - row-idx $ - size 9
                       cond
                           and (< row-idx 7) (< col-idx 7)
-                          .unwrap-or
-                            get-in detection-pattern-7 $ [] row-idx col-idx
-                            , empty-cell
+                          pattern-cell detection-pattern-7 row-idx col-idx empty-cell
                         (and (<= row-idx 7) (= col-idx 7))
                           , p0
                         (and (<= col-idx 7) (= row-idx 7))
                           , p0
                         (and (< row-idx 7) (< r-col-idx 7))
-                          .unwrap-or
-                            get-in detection-pattern-7 $ [] row-idx r-col-idx
-                            , empty-cell
+                          pattern-cell detection-pattern-7 row-idx r-col-idx empty-cell
                         (and (<= row-idx 7) (= r-col-idx 7))
                           , p0
                         (and (<= r-col-idx 7) (= row-idx 7))
                           , p0
                         (and (< r-row-idx 7) (< col-idx 7))
-                          .unwrap-or
-                            get-in detection-pattern-7 $ [] r-row-idx col-idx
-                            , empty-cell
+                          pattern-cell detection-pattern-7 r-row-idx col-idx empty-cell
                         (and (<= r-row-idx 7) (= col-idx 7))
                           , p0
                         (and (<= col-idx 7) (= r-row-idx 7))
                           , p0
                         (and (>= dx 0) (< dx 5) (>= dy 0) (< dy 5))
-                          .unwrap-or
-                            get-in detection-pattern-5 $ [] dy dx
-                            , empty-cell
+                          pattern-cell detection-pattern-5 dy dx empty-cell
                         true empty-cell
           :examples $ []
           :schema $ quote $ Fn Number
@@ -356,10 +345,14 @@
             :code $ quote $ let
                 grid $ gen-qrcode-grid 31
               assert= 31 $ .len grid
-              assert= true $ = (Result :ok p1)
-                get-in grid $ [] 0 0
-              assert= true $ = (Result :ok empty-cell)
-                get-in grid $ [] 10 10
+              assert= true $ = (Some p1)
+                match (nth grid 0)
+                  (:some row) (nth row 0)
+                  (:none) None
+              assert= true $ = (Some empty-cell)
+                match (nth grid 10)
+                  (:some row) (nth row 10)
+                  (:none) None
               assert= grid $ app.updater/flip-grid $ app.updater/flip-grid grid
               assert= grid $ app.updater/collapse-grid grid
         'lookup-shape-cells $ %{} 'CodeEntry (:doc |)
@@ -387,6 +380,22 @@
             Some $ PresetCell :color 0x000000
           :examples $ []
           :schema $ quote $ Option Cell
+        'pattern-cell $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn pattern-cell (grid row-idx col-idx fallback)
+            match (nth grid row-idx)
+              (:some row)
+                match (nth row col-idx)
+                  (:some cell)
+                    match cell
+                      (:some _) cell
+                      (:none) fallback
+                  (:none) fallback
+              (:none) fallback
+          :examples $ []
+          :schema $ quote $ Fn
+            List $ List $ Option Cell
+            , Number Number (Option Cell)
+              -> $ Option Cell
         'shapes-variations $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def shapes-variations
             []
@@ -540,7 +549,7 @@
                       fn (cell) (complex/add cell pos)
                     new-grid $ mark-collapsing $ .foldl real-cells grid
                       fn (acc pos)
-                        hint-fn $ Fn
+                        fn-type $ Fn
                           List $ List $ Option schema/Cell
                           List Number
                           -> $ List $ List (Option schema/Cell)
