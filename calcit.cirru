@@ -149,7 +149,7 @@
           :code $ quote $ defref *dispatch-fn dispatch!
           :examples $ []
           :schema $ quote $ Ref
-            Fn schema/GameOp (-> Unit) (:features :js-ffi :state)
+            Fn schema/GameOp (-> Unit) (:features :io :js-ffi :state)
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store schema/store
           :examples $ []
@@ -160,7 +160,7 @@
             render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/GameOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/GameOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ calcit.js/load-console-formatter!
