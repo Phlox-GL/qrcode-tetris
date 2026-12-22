@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |phlox/
-      :type-slots $ {}
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defn comp-container (store)
             let
                 grid $ :grid store
@@ -78,90 +76,77 @@
                     :text |Failed
                     :style $ {} (:font-size 24) (:fill |red) (:font-family "|Josefin Sans")
                   []
-          :examples $ []
           :schema $ quote $ Fn app.schema/GameState (-> phlox.schema/PhloxElement) (:features :js-ffi :state)
-        'concat-all $ %{} 'CodeEntry (:doc |)
+        'concat-all $ %{} 'CodeEntry
           :code $ quote $ defn concat-all (xs)
             .foldl xs ([])
               fn (acc row)
                 fn-type $ Fn (List T) (List T)
                   -> $ List T
                 concat acc row
-          :examples $ []
           :schema $ quote $ Fn
             List $ List T
             -> $ List T
             :generics T
-        'middle-idx $ %{} 'CodeEntry (:doc |)
+        'middle-idx $ %{} 'CodeEntry
           :code $ quote $ def middle-idx
             * 0.5 $ dec grid-size
-          :examples $ []
           :schema $ quote Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            phlox.core :refer $ g hslx rect circle text container graphics create-list >>
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            respo-ui.core :as ui
-            app.config :refer $ grid-size
-            phlox.complex :as complex
-            app.schema :refer $ shapes-variations
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          phlox.core :refer $ g hslx rect circle text container graphics create-list >>
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          respo-ui.core :as ui
+          app.config :refer $ grid-size
+          phlox.complex :as complex
+          app.schema :refer $ shapes-variations
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'detect-grid-size $ %{} 'CodeEntry (:doc |)
+        'detect-grid-size $ %{} 'CodeEntry
           :code $ quote $ defn detect-grid-size ()
             decode-map-as
               js/parseInt $ .unwrap-or (get-env |size) |31
               , 'Number
-          :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :io :js-ffi)
-        'detect-tick-interval $ %{} 'CodeEntry (:doc |)
+        'detect-tick-interval $ %{} 'CodeEntry
           :code $ quote $ defn detect-tick-interval ()
             decode-map-as
               js/parseInt $ .unwrap-or (get-env |interval) |300
               , 'Number
-          :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :io :js-ffi)
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'grid-size $ %{} 'CodeEntry (:doc |)
+        'grid-size $ %{} 'CodeEntry
           :code $ quote $ def grid-size (detect-grid-size)
-          :examples $ []
           :schema $ quote Number
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main.css) (:cdn-url |http://cdn.tiye.me/phlox/) (:title |Phlox) (:icon |http://cdn.tiye.me/logo/quamolit.png) (:storage-key |phlox)
-          :examples $ []
           :schema $ quote $ Map Tag String
-        'tick-interval $ %{} 'CodeEntry (:doc |)
+        'tick-interval $ %{} 'CodeEntry
           :code $ quote $ def tick-interval (detect-tick-interval)
-          :examples $ []
           :schema $ quote Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*dispatch-fn $ %{} 'CodeEntry (:doc |)
+        '*dispatch-fn $ %{} 'CodeEntry
           :code $ quote $ defref *dispatch-fn dispatch!
-          :examples $ []
           :schema $ quote $ Ref
             Fn schema/GameOp (-> Unit) (:features :io :js-ffi :state)
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store schema/store
-          :examples $ []
           :schema $ quote $ Ref schema/GameState
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/GameOp (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ calcit.js/load-console-formatter!
             .!then
@@ -200,9 +185,8 @@
                   |Enter $ @*dispatch-fn $ schema/GameOp :toggle-pause
                   _ $ println |Event: key
             println "|App Started"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 show-hud! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :js-ffi)
@@ -211,9 +195,8 @@
                 do (println "|Code updated.") (clear-phlox-caches!) (reset! *dispatch-fn dispatch!) (render-app!) (show-hud-str! |ok~ |Ok)
                 show-hud! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render! (comp-container @*store)
               fn (op)
@@ -226,86 +209,72 @@
                   _ &unit
                 , &unit
               {}
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require (|pixi.js :as PIXI)
-            phlox.core :refer $ render! clear-phlox-caches!
-            app.comp.container :refer $ comp-container
-            app.schema :as schema
-            app.config :refer $ dev?
-            app.config :as config
-            app.updater :refer $ updater
-            js-ffi.contract :as contract
-            js-ffi.browser :refer $ keyboard-event-host
-            |fontfaceobserver-es :as FontFaceObserver
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require (|pixi.js :as PIXI)
+          phlox.core :refer $ render! clear-phlox-caches!
+          app.comp.container :refer $ comp-container
+          app.schema :as schema
+          app.config :refer $ dev?
+          app.config :as config
+          app.updater :refer $ updater
+          js-ffi.contract :as contract
+          js-ffi.browser :refer $ keyboard-event-host
+          |fontfaceobserver-es :as FontFaceObserver
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'BlockCell $ %{} 'CodeEntry (:doc |)
+        'BlockCell $ %{} 'CodeEntry
           :code $ quote $ defenum BlockCell (:filled) (:collapsing)
-          :examples $ []
           :schema $ quote EnumDef
-        'Cell $ %{} 'CodeEntry (:doc |)
+        'Cell $ %{} 'CodeEntry
           :code $ quote $ defunion Cell PresetCell BlockCell
-          :examples $ []
           :schema $ quote UnionDef
-        'FallingPiece $ %{} 'CodeEntry (:doc |)
+        'FallingPiece $ %{} 'CodeEntry
           :code $ quote $ defstruct FallingPiece
             :pick $ List Number
             :position $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'GameOp $ %{} 'CodeEntry (:doc |)
+        'GameOp $ %{} 'CodeEntry
           :code $ quote $ defenum GameOp (:tick) (:rotate) (:move MoveDirection) (:move-most MoveDirection) (:reset) (:toggle-pause)
-          :examples $ []
           :schema $ quote EnumDef
-        'GameState $ %{} 'CodeEntry (:doc |)
+        'GameState $ %{} 'CodeEntry
           :code $ quote $ defstruct GameState
             :grid $ List $ List (Option app.schema/Cell)
             :failed? Bool
             :paused? Bool
             :score Number
             :piece $ Option app.schema/FallingPiece
-          :examples $ []
           :schema $ quote StructDef
-        'MoveDirection $ %{} 'CodeEntry (:doc |)
+        'MoveDirection $ %{} 'CodeEntry
           :code $ quote $ defenum MoveDirection (:down) (:left) (:right)
-          :examples $ []
           :schema $ quote EnumDef
-        'PresetCell $ %{} 'CodeEntry (:doc |)
+        'PresetCell $ %{} 'CodeEntry
           :code $ quote $ defstruct PresetCell (:color Number)
-          :examples $ []
           :schema $ quote StructDef
-        'collapsing-cell $ %{} 'CodeEntry (:doc |)
+        'collapsing-cell $ %{} 'CodeEntry
           :code $ quote $ def collapsing-cell
             Some $ BlockCell :collapsing
-          :examples $ []
           :schema $ quote $ Option Cell
-        'detection-pattern-5 $ %{} 'CodeEntry (:doc |)
+        'detection-pattern-5 $ %{} 'CodeEntry
           :code $ quote $ def detection-pattern-5
             [] ([] p1 p1 p1 p1 p1) ([] p1 p0 p0 p0 p1) ([] p1 p0 p1 p0 p1) ([] p1 p0 p0 p0 p1) ([] p1 p1 p1 p1 p1)
-          :examples $ []
           :schema $ quote $ List
             List $ Option Cell
-        'detection-pattern-7 $ %{} 'CodeEntry (:doc |)
+        'detection-pattern-7 $ %{} 'CodeEntry
           :code $ quote $ def detection-pattern-7
             [] ([] p1 p1 p1 p1 p1 p1 p1) ([] p1 p0 p0 p0 p0 p0 p1) ([] p1 p0 p1 p1 p1 p0 p1) ([] p1 p0 p1 p1 p1 p0 p1) ([] p1 p0 p1 p1 p1 p0 p1) ([] p1 p0 p0 p0 p0 p0 p1) ([] p1 p1 p1 p1 p1 p1 p1)
-          :examples $ []
           :schema $ quote $ List
             List $ Option Cell
-        'empty-cell $ %{} 'CodeEntry (:doc |)
+        'empty-cell $ %{} 'CodeEntry
           :code $ quote $ def empty-cell None
-          :examples $ []
           :schema $ quote $ Option Cell
-        'filled-cell $ %{} 'CodeEntry (:doc |)
+        'filled-cell $ %{} 'CodeEntry
           :code $ quote $ def filled-cell
             Some $ BlockCell :filled
-          :examples $ []
           :schema $ quote $ Option Cell
-        'gen-qrcode-grid $ %{} 'CodeEntry (:doc |)
+        'gen-qrcode-grid $ %{} 'CodeEntry
           :code $ quote $ defn gen-qrcode-grid (size)
             map (range size)
               fn (row-idx)
@@ -338,7 +307,6 @@
                         (and (>= dx 0) (< dx 5) (>= dy 0) (< dy 5))
                           pattern-cell detection-pattern-5 dy dx empty-cell
                         true empty-cell
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List (Option Cell)
           :tests $ [] $ %{} 'TestEntry (:name |raw-cells-and-transpose-roundtrip)
@@ -355,7 +323,7 @@
                   (:none) None
               assert= grid $ app.updater/flip-grid $ app.updater/flip-grid grid
               assert= grid $ app.updater/collapse-grid grid
-        'lookup-shape-cells $ %{} 'CodeEntry (:doc |)
+        'lookup-shape-cells $ %{} 'CodeEntry
           :code $ quote $ defn lookup-shape-cells (pick)
             match (nth pick 0)
               (:some a)
@@ -367,20 +335,17 @@
                       (:none) ([])
                   (:none) ([])
               (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List $ List Number
-        'p0 $ %{} 'CodeEntry (:doc |)
+        'p0 $ %{} 'CodeEntry
           :code $ quote $ def p0
             Some $ PresetCell :color 0xffffff
-          :examples $ []
           :schema $ quote $ Option Cell
-        'p1 $ %{} 'CodeEntry (:doc |)
+        'p1 $ %{} 'CodeEntry
           :code $ quote $ def p1
             Some $ PresetCell :color 0x000000
-          :examples $ []
           :schema $ quote $ Option Cell
-        'pattern-cell $ %{} 'CodeEntry (:doc |)
+        'pattern-cell $ %{} 'CodeEntry
           :code $ quote $ defn pattern-cell (grid row-idx col-idx fallback)
             match (nth grid row-idx)
               (:some row)
@@ -391,12 +356,11 @@
                       (:none) fallback
                   (:none) fallback
               (:none) fallback
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option Cell
             , Number Number (Option Cell)
               -> $ Option Cell
-        'shapes-variations $ %{} 'CodeEntry (:doc |)
+        'shapes-variations $ %{} 'CodeEntry
           :code $ quote $ def shapes-variations
             []
               []
@@ -424,20 +388,18 @@
               []
                 [] ([] -1 -1) ([] -1 0) ([] 0 0) ([] 0 1)
                 [] ([] -1 1) ([] 0 1) ([] 0 0) ([] 1 0)
-          :examples $ []
           :schema $ quote $ List
             List $ List $ List Number
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             GameState :grid (gen-qrcode-grid grid-size) :failed? false :paused? false :score 0 :piece None
-          :examples $ []
           :schema $ quote GameState
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
-          :require $ app.config :refer $ grid-size
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema $ :require
+          app.config :refer $ grid-size
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'block-state? $ %{} 'CodeEntry (:doc |)
+        'block-state? $ %{} 'CodeEntry
           :code $ quote $ defn block-state? (cell expected)
             match cell
               (:none) false
@@ -445,19 +407,17 @@
                 match occupied
                   (app.schema/PresetCell _) false
                   (app.schema/BlockCell state) (= state expected)
-          :examples $ []
           :schema $ quote $ Fn (Option schema/Cell) schema/BlockCell (-> Bool)
-        'cell-at $ %{} 'CodeEntry (:doc |)
+        'cell-at $ %{} 'CodeEntry
           :code $ quote $ defn cell-at (grid y x)
             match (nth grid y)
               (:some row) (nth row x)
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             , Number Number
               -> $ Option $ Option schema/Cell
-        'change-shape $ %{} 'CodeEntry (:doc |)
+        'change-shape $ %{} 'CodeEntry
           :code $ quote $ defn change-shape (store piece)
             let
                 pick $ :pick piece
@@ -473,9 +433,8 @@
                 valid-put? next-pick pos $ :grid store
                 with-piece store $ &struct:assoc piece :pick next-pick
                 , store
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/FallingPiece (-> schema/GameState)
-        'collapse-column $ %{} 'CodeEntry (:doc |)
+        'collapse-column $ %{} 'CodeEntry
           :code $ quote $ defn collapse-column (acc col collapsed)
             if (empty? col)
               concat (repeat schema/empty-cell collapsed) acc
@@ -497,7 +456,6 @@
                             recur acc remaining $ inc collapsed
                           (:filled)
                             recur (prepend acc current) remaining collapsed
-          :examples $ []
           :schema $ quote $ Fn
             List $ Option schema/Cell
             List $ Option schema/Cell
@@ -509,7 +467,7 @@
                 decode-map-as ([] schema/filled-cell schema/collapsing-cell schema/p1 schema/filled-cell schema/collapsing-cell)
                   List $ Option app.schema/Cell
                 , 0
-        'collapse-grid $ %{} 'CodeEntry (:doc |)
+        'collapse-grid $ %{} 'CodeEntry
           :code $ quote $ defn collapse-grid (grid)
             if
               any? grid $ fn (row)
@@ -520,20 +478,18 @@
                   collapse-column ([]) col 0
                 flip-grid
               , grid
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             -> $ List $ List (Option schema/Cell)
-        'direction-step $ %{} 'CodeEntry (:doc |)
+        'direction-step $ %{} 'CodeEntry
           :code $ quote $ defn direction-step (direction)
             match direction
               (:down) ([] 1 0)
               (:left) ([] 0 -1)
               (:right) ([] 0 1)
-          :examples $ []
           :schema $ quote $ Fn schema/MoveDirection
             -> $ List Number
-        'drop-shape $ %{} 'CodeEntry (:doc |)
+        'drop-shape $ %{} 'CodeEntry
           :code $ quote $ defn drop-shape (store piece)
             let
                 pick $ :pick piece
@@ -557,9 +513,8 @@
                   &struct:assoc
                     with-piece store $ new-piece
                     , :grid new-grid
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/FallingPiece (-> schema/GameState) (:features :js-ffi)
-        'empty-at? $ %{} 'CodeEntry (:doc |)
+        'empty-at? $ %{} 'CodeEntry
           :code $ quote $ defn empty-at? (grid pos)
             match
               cell-at grid
@@ -567,12 +522,11 @@
                 .unwrap $ last pos
               (:some cell) (.none? cell)
               (:none) false
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             List Number
             -> Bool
-        'flip-grid $ %{} 'CodeEntry (:doc |)
+        'flip-grid $ %{} 'CodeEntry
           :code $ quote $ defn flip-grid (grid)
             let
                 size $ .len grid
@@ -581,11 +535,10 @@
                   map (range size)
                     fn (col-idx)
                       .unwrap-or (cell-at grid col-idx row-idx) schema/empty-cell
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             -> $ List $ List (Option schema/Cell)
-        'mark-collapsing $ %{} 'CodeEntry (:doc |)
+        'mark-collapsing $ %{} 'CodeEntry
           :code $ quote $ defn mark-collapsing (grid)
             map grid $ fn (row)
               if
@@ -595,11 +548,10 @@
                     block-state? cell $ schema/BlockCell :filled
                     , schema/collapsing-cell cell
                 , row
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             -> $ List $ List (Option schema/Cell)
-        'move-shape $ %{} 'CodeEntry (:doc |)
+        'move-shape $ %{} 'CodeEntry
           :code $ quote $ defn move-shape (store piece step)
             let
                 pos $ complex/add (:position piece) step
@@ -607,18 +559,16 @@
                 valid-put? (:pick piece) pos $ :grid store
                 with-piece store $ &struct:assoc piece :position pos
                 , store
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/FallingPiece (List Number) (-> schema/GameState)
-        'new-piece $ %{} 'CodeEntry (:doc |)
+        'new-piece $ %{} 'CodeEntry
           :code $ quote $ defn new-piece ()
             let
                 a $ floor $ * (random) (.len shapes-variations)
                 b $ floor $ * (random)
                   .len $ .unwrap $ nth shapes-variations a
               schema/FallingPiece :pick ([] a b) :position $ [] 1 $ * 0.5 (dec grid-size)
-          :examples $ []
           :schema $ quote $ Fn (-> schema/FallingPiece) (:features :js-ffi)
-        'quick-move $ %{} 'CodeEntry (:doc |)
+        'quick-move $ %{} 'CodeEntry
           :code $ quote $ defn quick-move (store piece step)
             loop
                 at $ :position piece
@@ -628,22 +578,20 @@
                   valid-put? (:pick piece) next $ :grid store
                   recur next
                   with-piece store $ &struct:assoc piece :position at
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/FallingPiece (List Number) (-> schema/GameState)
-        'set-cell $ %{} 'CodeEntry (:doc |)
+        'set-cell $ %{} 'CodeEntry
           :code $ quote $ defn set-cell (grid pos cell)
             let
                 y $ .unwrap $ first pos
                 x $ .unwrap $ last pos
                 row $ .unwrap $ nth grid y
               assoc grid y $ assoc row x cell
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Option schema/Cell
             List Number
             Option schema/Cell
             -> $ List $ List (Option schema/Cell)
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op)
             match op
               (:tick)
@@ -674,15 +622,13 @@
               (:reset) schema/store
               (:toggle-pause)
                 &struct:assoc store :paused? $ not $ :paused? store
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/GameOp (-> schema/GameState) (:features :js-ffi)
-        'valid-put? $ %{} 'CodeEntry (:doc |)
+        'valid-put? $ %{} 'CodeEntry
           :code $ quote $ defn valid-put? (pick pos grid)
             let
                 real-cells $ map (schema/lookup-shape-cells pick)
                   fn (cell) (complex/add cell pos)
               every? real-cells $ fn (p) (empty-at? grid p)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number)
             List $ List $ Option schema/Cell
             -> Bool
@@ -696,16 +642,14 @@
               assert= false $ valid-put? ([] 0 0) ([] 9 9)
                 map grid $ fn (row)
                   map row $ fn (cell) schema/filled-cell
-        'with-piece $ %{} 'CodeEntry (:doc |)
+        'with-piece $ %{} 'CodeEntry
           :code $ quote $ defn with-piece (store piece)
             &struct:assoc store :piece $ Some piece
-          :examples $ []
           :schema $ quote $ Fn schema/GameState schema/FallingPiece (-> schema/GameState)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require
-            app.schema :refer $ shapes-variations
-            app.schema :as schema
-            app.config :refer $ grid-size
-            phlox.complex :as complex
-            js-ffi.browser :refer $ random
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          app.schema :refer $ shapes-variations
+          app.schema :as schema
+          app.config :refer $ grid-size
+          phlox.complex :as complex
+          js-ffi.browser :refer $ random
