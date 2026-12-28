@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |phlox/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
@@ -29,10 +29,11 @@
                         include acc x
               container
                 {} $ :position $ [] 0 0
-                rect $ {}
-                  :position $ [] -300 -300
-                  :fill $ hslx 0 0 96
-                  :size $ [] 600 600
+                ->
+                  rect $ {}
+                    :fill $ hslx 0 0 96
+                    :size $ [] 600 600
+                  .at -300 -300
                 container ({}) & $ -> grid
                   map-indexed $ fn (row-idx row)
                     -> row $ map-indexed $ fn (col-idx cell)
@@ -71,10 +72,10 @@
                     js/document.body.requestFullscreen
                     , &unit
                 , & $ if (:failed? store)
-                  [] $ text $ {}
-                    :position $ [] 340 0
-                    :text |Failed
-                    :style $ {} (:font-size 24) (:fill |red) (:font-family "|Josefin Sans")
+                  [] $ ->
+                    text $ {} (:text |Failed)
+                      :style $ {} (:font-size 24) (:fill |red) (:font-family "|Josefin Sans")
+                    .at 340 0
                   []
           :schema $ quote $ Fn app.schema/GameState (-> phlox.schema/PhloxElement) (:features :js-ffi :state)
         'concat-all $ %{} 'CodeEntry
